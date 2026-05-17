@@ -1,0 +1,29 @@
+# Corporate credit risk monitor — dependencies (Python 3.11).
+
+# Core
+numpy>=1.26,<3.0
+pandas>=2.1
+
+# Config / IO
+PyYAML>=6.0
+requests>=2.31
+
+# Modeling
+scikit-learn>=1.4
+
+# Market data
+yfinance>=0.2.40
+
+# Plots
+plotly>=5.20
+
+# Streamlit app
+streamlit>=1.32
+
+# Notebook stack
+jupyter>=1.0
+nbformat>=5.10
+ipython>=8.0
+
+# Tests
+pytest>=8.0

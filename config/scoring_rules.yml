@@ -1,0 +1,199 @@
+# Risk scoring rules.
+#
+# Philosophy
+# ----------
+# We build an EXPLAINABLE, AUDITABLE risk score on [0, 100], where 100 is the
+# worst (most risky) and 0 is the cleanest credit profile. The score is the
+# weighted average of 5 blocks; each block is the weighted average of one or
+# more "sub-scores" mapped from a financial ratio to [0, 100] via piecewise
+# linear thresholds. Higher block score = higher risk for that dimension.
+#
+# Block weights are constrained to sum to 1.0 (validated at load time).
+# Within a block, sub-score weights also sum to 1.0.
+#
+# Convention: every component has `len(thresholds) == len(scores)`. Each
+# (threshold[i], scores[i]) pair is a breakpoint of the piecewise linear
+# mapping. Values below thresholds[0] clamp to scores[0]; values above
+# thresholds[-1] clamp to scores[-1]; in between, linear interpolation
+# applies between adjacent breakpoints. This avoids any discontinuity at
+# the boundaries.
+#
+# Thresholds reflect classic corporate-finance heuristics; tweak with care.
+
+blocks:
+  solvency:
+    weight: 0.30
+    description: "Leverage and ability to service debt over the long term."
+    components:
+      debt_to_assets:
+        weight: 0.25
+        direction: higher_is_worse
+        thresholds: [0.10, 0.30, 0.50, 0.70, 1.00]
+        scores:     [0,    25,   50,   75,   100]
+      liabilities_to_assets:
+        weight: 0.15
+        direction: higher_is_worse
+        thresholds: [0.30, 0.50, 0.70, 0.85, 1.00]
+        scores:     [0,    25,   50,   75,   100]
+      debt_to_equity:
+        weight: 0.20
+        direction: higher_is_worse
+        thresholds: [0.30, 0.70, 1.50, 3.00, 6.00]
+        scores:     [0,    25,   50,   75,   100]
+      interest_coverage:
+        weight: 0.20
+        direction: lower_is_worse
+        thresholds: [1.5, 3.0, 6.0, 10.0, 20.0]
+        scores:     [100, 75,  50,  25,   0]
+      ocf_to_debt:
+        weight: 0.20
+        direction: lower_is_worse
+        thresholds: [0.05, 0.15, 0.30, 0.50, 1.00]
+        scores:     [100,  75,   50,   25,   0]
+
+  liquidity:
+    weight: 0.25
+    description: "Ability to meet short-term obligations."
+    components:
+      current_ratio:
+        weight: 0.35
+        direction: lower_is_worse
+        thresholds: [0.75, 1.00, 1.50, 2.00, 3.00]
+        scores:     [100,  75,   50,   25,   0]
+      cash_to_assets:
+        weight: 0.20
+        direction: lower_is_worse
+        thresholds: [0.02, 0.05, 0.10, 0.20, 0.40]
+        scores:     [100,  75,   50,   25,   0]
+      working_capital_to_assets:
+        weight: 0.25
+        direction: lower_is_worse
+        thresholds: [-0.10, 0.00, 0.10, 0.20, 0.40]
+        scores:     [100,   75,   50,   25,   0]
+      ocf_to_current_liabilities:
+        weight: 0.20
+        direction: lower_is_worse
+        thresholds: [0.10, 0.25, 0.50, 1.00, 2.00]
+        scores:     [100,  75,   50,   25,   0]
+
+  profitability:
+    weight: 0.20
+    description: "Ability to generate sustainable earnings."
+    components:
+      net_margin:
+        weight: 0.25
+        direction: lower_is_worse
+        thresholds: [-0.10, 0.00, 0.05, 0.12, 0.25]
+        scores:     [100,   85,   60,   30,   0]
+      operating_margin:
+        weight: 0.25
+        direction: lower_is_worse
+        thresholds: [-0.10, 0.00, 0.06, 0.15, 0.25]
+        scores:     [100,   85,   60,   30,   0]
+      return_on_assets:
+        weight: 0.20
+        direction: lower_is_worse
+        thresholds: [-0.05, 0.00, 0.03, 0.07, 0.15]
+        scores:     [100,   85,   60,   30,   0]
+      return_on_equity:
+        weight: 0.15
+        direction: lower_is_worse
+        thresholds: [-0.10, 0.00, 0.07, 0.15, 0.30]
+        scores:     [100,   85,   60,   30,   0]
+      cash_flow_margin:
+        weight: 0.15
+        direction: lower_is_worse
+        thresholds: [-0.10, 0.00, 0.05, 0.12, 0.25]
+        scores:     [100,   85,   60,   30,   0]
+
+  deterioration:
+    weight: 0.15
+    description: "Negative trends and structural deterioration over time."
+    components:
+      revenue_growth:
+        weight: 0.20
+        direction: lower_is_worse
+        thresholds: [-0.20, -0.05, 0.02, 0.08, 0.20]
+        scores:     [100,   75,    50,   25,   0]
+      net_income_growth:
+        weight: 0.20
+        direction: lower_is_worse
+        thresholds: [-0.50, -0.20, 0.00, 0.10, 0.30]
+        scores:     [100,   75,    50,   25,   0]
+      debt_growth:
+        weight: 0.20
+        direction: higher_is_worse
+        thresholds: [-0.05, 0.05, 0.15, 0.30, 0.60]
+        scores:     [0,     25,   50,   75,   100]
+      margin_deterioration:
+        weight: 0.20
+        direction: higher_is_worse
+        thresholds: [-0.05, 0.00, 0.02, 0.05, 0.10]
+        scores:     [0,     25,   50,   75,   100]
+      negative_ocf_flag:
+        weight: 0.20
+        direction: binary
+        # value 0 -> score 0, value 1 -> score 100
+        scores: {true: 100, false: 0}
+
+  anomaly:
+    weight: 0.10
+    description: "Cross-sectional / market anomaly signals."
+    components:
+      sector_zscore_aggregate:
+        weight: 0.60
+        direction: higher_is_worse
+        thresholds: [-1.5, -0.5, 0.5, 1.5, 3.0]
+        scores:     [0,    25,   50,  75,   100]
+      isolation_forest_score:
+        # IsolationForest decision_function: higher = more normal. We invert
+        # so that higher = more anomalous before applying the thresholds.
+        weight: 0.40
+        direction: higher_is_worse
+        thresholds: [-0.10, -0.05, 0.00, 0.10, 0.25]
+        scores:     [0,     25,    50,   75,   100]
+
+bands:
+  - {name: "Low",      min: 0,  max: 25, action: "Accept / normal monitoring"}
+  - {name: "Moderate", min: 25, max: 50, action: "Standard monitoring"}
+  - {name: "Elevated", min: 50, max: 70, action: "Enhanced monitoring"}
+  - {name: "High",     min: 70, max: 85, action: "Manual credit review"}
+  - {name: "Critical", min: 85, max: 101, action: "Immediate review / exposure reduction"}
+
+# Missing-value policy for individual components.
+# - "neutral_50" : assign 50 (a neutral risk score) and flag the company-year
+#                  for a coverage warning.
+# - "skip"       : drop the component and renormalise the block weights.
+# We use neutral_50 as a conservative default so coverage gaps inflate the
+# score only slightly rather than rewarding companies for missing data.
+missing_value_policy: neutral_50
+
+# Stress-testing default shocks (used by corporate_risk/stress_testing.py if no custom
+# scenario is passed).
+#
+# `kind` controls how the delta is propagated to other P&L lines:
+#   - income_positive : the shocked field is an income source (revenue, OCF).
+#                       A drop in the field reduces net_income by the same
+#                       absolute amount (delta added 1:1 to targets).
+#   - income_negative : the shocked field is an income deduction (interest
+#                       expense, taxes). A rise in the field reduces net_income
+#                       (delta subtracted from targets).
+stress_scenarios:
+  revenue_shock:
+    label: "Revenue shock"
+    field: revenue
+    kind: income_positive
+    multipliers: [0.90, 0.80]
+    propagate_to: ["net_income", "operating_income"]
+  interest_expense_shock:
+    label: "Interest expense shock"
+    field: interest_expense
+    kind: income_negative
+    multipliers: [1.25, 1.50]
+    propagate_to: ["net_income"]
+  ocf_shock:
+    label: "Operating cash-flow shock"
+    field: operating_cash_flow
+    kind: income_positive
+    multipliers: [0.80, 0.60]
+    propagate_to: []

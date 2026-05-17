@@ -1,0 +1,40 @@
+# Macro-economic series fetched from FRED (https://fred.stlouisfed.org/).
+# A FRED API key is optional: if absent we fall back to the public CSV
+# download URL (csv?id=<SERIES_ID>) which does not require authentication.
+# Pass the key via the FRED_API_KEY environment variable if you have one.
+
+ingestion:
+  api_base: "https://api.stlouisfed.org/fred/series/observations"
+  fallback_csv: "https://fred.stlouisfed.org/graph/fredgraph.csv"
+  request_delay_seconds: 0.2
+  max_retries: 3
+
+series:
+  - id: FEDFUNDS
+    label: "Effective Federal Funds Rate"
+    frequency: monthly
+    use: "Cost of debt / liquidity environment"
+  - id: CPIAUCSL
+    label: "Consumer Price Index for All Urban Consumers"
+    frequency: monthly
+    use: "Inflation"
+  - id: UNRATE
+    label: "Civilian Unemployment Rate"
+    frequency: monthly
+    use: "Labour market / cyclical stress"
+  - id: GDP
+    label: "Gross Domestic Product"
+    frequency: quarterly
+    use: "Growth context"
+  - id: BAA10Y
+    label: "Moody's BAA Corporate Bond Yield Spread to 10Y Treasury"
+    frequency: monthly
+    use: "Corporate credit spread proxy"
+  - id: T10Y2Y
+    label: "10-Year Treasury Constant Maturity Minus 2-Year"
+    frequency: monthly
+    use: "Yield-curve / recession indicator"
+  - id: USREC
+    label: "NBER based Recession Indicators for the United States"
+    frequency: monthly
+    use: "Recession dummy"

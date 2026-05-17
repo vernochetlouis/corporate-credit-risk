@@ -1,0 +1,26 @@
+# Global path / runtime settings. The Python `corporate_risk.config` module reads this
+# file and resolves every path relative to the project root, so no personal
+# absolute path is ever hard-coded.
+
+paths:
+  data_raw: "data/raw"
+  data_interim: "data/interim"
+  data_processed: "data/processed"
+  data_external: "data/external"
+  reports: "reports"
+  figures: "reports/figures"
+  logs: "logs"
+
+artifacts:
+  sec_raw_dir: "data/raw/sec"
+  panel_parquet: "data/processed/company_financial_panel.parquet"
+  ratios_parquet: "data/processed/company_ratios.parquet"
+  risk_scores_parquet: "data/processed/company_risk_scores.parquet"
+  anomaly_parquet: "data/processed/company_anomaly.parquet"
+  stress_parquet: "data/processed/company_stress_results.parquet"
+  macro_parquet: "data/processed/macro_series.parquet"
+
+logging:
+  level: "INFO"
+  format: "%(asctime)s | %(levelname)-7s | %(name)s | %(message)s"
+  file: "logs/pipeline.log"

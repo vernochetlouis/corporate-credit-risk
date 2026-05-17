@@ -1,0 +1,340 @@
+# Universe of US-listed companies for the corporate credit risk monitor.
+# Source: hand-curated S&P 500 constituents covering a diversified mix of sectors.
+# CIK = Central Index Key used by the SEC. 10-digit zero-padded.
+# Financial institutions (banks, insurers) are intentionally excluded from the
+# MVP because their balance-sheet ratios are not directly comparable to
+# non-financial corporates.
+
+ingestion:
+  # SEC EDGAR requires a User-Agent header identifying the requester.
+  # The sample below is anonymised; override via environment variable
+  # CORPORATE_CREDIT_RISK_USER_AGENT before running download_sec_data.py
+  # if you want a more specific identity.
+  user_agent: "Corporate Credit Risk Monitor (research; contact@example.com)"
+  request_delay_seconds: 0.15        # SEC rate limit is 10 req/s; we stay well below
+  max_retries: 4
+  backoff_seconds: 2.0
+  # Rolling history window applied in scripts/build_panel_dataset.py.
+  # We keep fiscal years >= (latest_year - history_years), which yields
+  # `history_years + 1` years of data (the extra year is needed so that
+  # YoY growth metrics are valid for the oldest in-window year).
+  history_years: 10
+
+companies:
+  # ------- Technology -------
+  - ticker: AAPL
+    name: "Apple Inc."
+    cik: "0000320193"
+    sector: "Technology"
+    industry: "Consumer Electronics"
+    priority: high
+  - ticker: MSFT
+    name: "Microsoft Corporation"
+    cik: "0000789019"
+    sector: "Technology"
+    industry: "Software"
+    priority: high
+  - ticker: GOOGL
+    name: "Alphabet Inc."
+    cik: "0001652044"
+    sector: "Technology"
+    industry: "Internet Services"
+    priority: high
+  - ticker: META
+    name: "Meta Platforms, Inc."
+    cik: "0001326801"
+    sector: "Technology"
+    industry: "Internet Services"
+    priority: medium
+  - ticker: NVDA
+    name: "NVIDIA Corporation"
+    cik: "0001045810"
+    sector: "Technology"
+    industry: "Semiconductors"
+    priority: high
+  - ticker: ORCL
+    name: "Oracle Corporation"
+    cik: "0001341439"
+    sector: "Technology"
+    industry: "Software"
+    priority: medium
+  - ticker: ADBE
+    name: "Adobe Inc."
+    cik: "0000796343"
+    sector: "Technology"
+    industry: "Software"
+    priority: medium
+  - ticker: CSCO
+    name: "Cisco Systems, Inc."
+    cik: "0000858877"
+    sector: "Technology"
+    industry: "Networking Hardware"
+    priority: medium
+  - ticker: IBM
+    name: "International Business Machines Corporation"
+    cik: "0000051143"
+    sector: "Technology"
+    industry: "IT Services"
+    priority: medium
+  - ticker: INTC
+    name: "Intel Corporation"
+    cik: "0000050863"
+    sector: "Technology"
+    industry: "Semiconductors"
+    priority: high
+
+  # ------- Consumer Discretionary -------
+  - ticker: AMZN
+    name: "Amazon.com, Inc."
+    cik: "0001018724"
+    sector: "Consumer Discretionary"
+    industry: "Internet Retail"
+    priority: high
+  - ticker: TSLA
+    name: "Tesla, Inc."
+    cik: "0001318605"
+    sector: "Consumer Discretionary"
+    industry: "Automobile Manufacturers"
+    priority: high
+  - ticker: HD
+    name: "The Home Depot, Inc."
+    cik: "0000354950"
+    sector: "Consumer Discretionary"
+    industry: "Home Improvement Retail"
+    priority: medium
+  - ticker: NKE
+    name: "NIKE, Inc."
+    cik: "0000320187"
+    sector: "Consumer Discretionary"
+    industry: "Apparel"
+    priority: medium
+  - ticker: MCD
+    name: "McDonald's Corporation"
+    cik: "0000063908"
+    sector: "Consumer Discretionary"
+    industry: "Restaurants"
+    priority: medium
+  - ticker: SBUX
+    name: "Starbucks Corporation"
+    cik: "0000829224"
+    sector: "Consumer Discretionary"
+    industry: "Restaurants"
+    priority: medium
+  - ticker: F
+    name: "Ford Motor Company"
+    cik: "0000037996"
+    sector: "Consumer Discretionary"
+    industry: "Automobile Manufacturers"
+    priority: high
+  - ticker: GM
+    name: "General Motors Company"
+    cik: "0001467858"
+    sector: "Consumer Discretionary"
+    industry: "Automobile Manufacturers"
+    priority: high
+
+  # ------- Consumer Staples -------
+  - ticker: WMT
+    name: "Walmart Inc."
+    cik: "0000104169"
+    sector: "Consumer Staples"
+    industry: "Hypermarkets"
+    priority: medium
+  - ticker: COST
+    name: "Costco Wholesale Corporation"
+    cik: "0000909832"
+    sector: "Consumer Staples"
+    industry: "Hypermarkets"
+    priority: medium
+  - ticker: PG
+    name: "The Procter & Gamble Company"
+    cik: "0000080424"
+    sector: "Consumer Staples"
+    industry: "Household Products"
+    priority: medium
+  - ticker: KO
+    name: "The Coca-Cola Company"
+    cik: "0000021344"
+    sector: "Consumer Staples"
+    industry: "Soft Drinks"
+    priority: medium
+  - ticker: PEP
+    name: "PepsiCo, Inc."
+    cik: "0000077476"
+    sector: "Consumer Staples"
+    industry: "Soft Drinks"
+    priority: medium
+
+  # ------- Industrials -------
+  - ticker: BA
+    name: "The Boeing Company"
+    cik: "0000012927"
+    sector: "Industrials"
+    industry: "Aerospace & Defense"
+    priority: high
+  - ticker: CAT
+    name: "Caterpillar Inc."
+    cik: "0000018230"
+    sector: "Industrials"
+    industry: "Construction Machinery"
+    priority: medium
+  - ticker: GE
+    name: "GE Aerospace"
+    cik: "0000040545"
+    sector: "Industrials"
+    industry: "Aerospace & Defense"
+    priority: medium
+  - ticker: HON
+    name: "Honeywell International Inc."
+    cik: "0000773840"
+    sector: "Industrials"
+    industry: "Industrial Conglomerates"
+    priority: medium
+  - ticker: UPS
+    name: "United Parcel Service, Inc."
+    cik: "0001090727"
+    sector: "Industrials"
+    industry: "Air Freight & Logistics"
+    priority: medium
+  - ticker: LMT
+    name: "Lockheed Martin Corporation"
+    cik: "0000936468"
+    sector: "Industrials"
+    industry: "Aerospace & Defense"
+    priority: medium
+  - ticker: DE
+    name: "Deere & Company"
+    cik: "0000315189"
+    sector: "Industrials"
+    industry: "Agricultural Machinery"
+    priority: medium
+
+  # ------- Energy -------
+  - ticker: XOM
+    name: "Exxon Mobil Corporation"
+    cik: "0000034088"
+    sector: "Energy"
+    industry: "Integrated Oil & Gas"
+    priority: medium
+  - ticker: CVX
+    name: "Chevron Corporation"
+    cik: "0000093410"
+    sector: "Energy"
+    industry: "Integrated Oil & Gas"
+    priority: medium
+  - ticker: COP
+    name: "ConocoPhillips"
+    cik: "0001163165"
+    sector: "Energy"
+    industry: "Oil & Gas Exploration & Production"
+    priority: medium
+  - ticker: SLB
+    name: "Schlumberger Limited"
+    cik: "0000087347"
+    sector: "Energy"
+    industry: "Oil & Gas Equipment & Services"
+    priority: medium
+
+  # ------- Healthcare -------
+  - ticker: JNJ
+    name: "Johnson & Johnson"
+    cik: "0000200406"
+    sector: "Healthcare"
+    industry: "Pharmaceuticals"
+    priority: medium
+  - ticker: PFE
+    name: "Pfizer Inc."
+    cik: "0000078003"
+    sector: "Healthcare"
+    industry: "Pharmaceuticals"
+    priority: medium
+  - ticker: MRK
+    name: "Merck & Co., Inc."
+    cik: "0000310158"
+    sector: "Healthcare"
+    industry: "Pharmaceuticals"
+    priority: medium
+  - ticker: ABBV
+    name: "AbbVie Inc."
+    cik: "0001551152"
+    sector: "Healthcare"
+    industry: "Pharmaceuticals"
+    priority: medium
+  - ticker: UNH
+    name: "UnitedHealth Group Incorporated"
+    cik: "0000731766"
+    sector: "Healthcare"
+    industry: "Managed Healthcare"
+    priority: medium
+  - ticker: LLY
+    name: "Eli Lilly and Company"
+    cik: "0000059478"
+    sector: "Healthcare"
+    industry: "Pharmaceuticals"
+    priority: medium
+  - ticker: TMO
+    name: "Thermo Fisher Scientific Inc."
+    cik: "0000097745"
+    sector: "Healthcare"
+    industry: "Life Sciences Tools & Services"
+    priority: low
+
+  # ------- Communication Services -------
+  - ticker: NFLX
+    name: "Netflix, Inc."
+    cik: "0001065280"
+    sector: "Communication Services"
+    industry: "Movies & Entertainment"
+    priority: medium
+  - ticker: DIS
+    name: "The Walt Disney Company"
+    cik: "0001744489"
+    sector: "Communication Services"
+    industry: "Movies & Entertainment"
+    priority: medium
+  - ticker: T
+    name: "AT&T Inc."
+    cik: "0000732717"
+    sector: "Communication Services"
+    industry: "Integrated Telecommunication Services"
+    priority: medium
+  - ticker: VZ
+    name: "Verizon Communications Inc."
+    cik: "0000732712"
+    sector: "Communication Services"
+    industry: "Integrated Telecommunication Services"
+    priority: medium
+
+  # ------- Materials -------
+  - ticker: LIN
+    name: "Linde plc"
+    cik: "0001707925"
+    sector: "Materials"
+    industry: "Industrial Gases"
+    priority: low
+  - ticker: NEM
+    name: "Newmont Corporation"
+    cik: "0001164727"
+    sector: "Materials"
+    industry: "Gold"
+    priority: low
+  - ticker: DOW
+    name: "Dow Inc."
+    cik: "0001751788"
+    sector: "Materials"
+    industry: "Diversified Chemicals"
+    priority: low
+
+  # ------- Retail / Consumer extras -------
+  - ticker: TGT
+    name: "Target Corporation"
+    cik: "0000027419"
+    sector: "Consumer Discretionary"
+    industry: "General Merchandise Stores"
+    priority: medium
+  - ticker: LOW
+    name: "Lowe's Companies, Inc."
+    cik: "0000060667"
+    sector: "Consumer Discretionary"
+    industry: "Home Improvement Retail"
+    priority: low

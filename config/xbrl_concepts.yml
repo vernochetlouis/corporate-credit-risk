@@ -1,0 +1,121 @@
+# Mapping from canonical financial fields to the US-GAAP XBRL tags exposed by
+# the SEC EDGAR Company Facts API.
+#
+# For each canonical field we list candidate tags ranked by preference.
+# The XBRL parser will iterate through the list and pick the first available
+# numeric series. Some companies tag items differently (e.g. Revenues vs
+# SalesRevenueNet vs RevenueFromContractWithCustomerExcludingAssessedTax).
+# This config makes that fan-out explicit and tweakable without code changes.
+
+units_preference: ["USD"]
+period_type: "FY"   # we only keep fiscal-year annual reports in the panel
+
+fields:
+  revenue:
+    description: "Total revenue / net sales"
+    tags:
+      - Revenues
+      - RevenueFromContractWithCustomerExcludingAssessedTax
+      - RevenueFromContractWithCustomerIncludingAssessedTax
+      - SalesRevenueNet
+      - SalesRevenueGoodsNet
+      - SalesRevenueServicesNet
+
+  total_assets:
+    description: "Total assets"
+    tags:
+      - Assets
+
+  current_assets:
+    description: "Total current assets"
+    tags:
+      - AssetsCurrent
+
+  cash:
+    description: "Cash and cash equivalents"
+    tags:
+      - CashAndCashEquivalentsAtCarryingValue
+      - CashCashEquivalentsRestrictedCashAndRestrictedCashEquivalents
+      - Cash
+
+  total_liabilities:
+    description: "Total liabilities"
+    tags:
+      - Liabilities
+      - LiabilitiesAndStockholdersEquity   # if reported, == total_assets; computed = LSE - Equity
+
+  current_liabilities:
+    description: "Total current liabilities"
+    tags:
+      - LiabilitiesCurrent
+
+  long_term_debt:
+    description: "Long term debt (non-current)"
+    tags:
+      - LongTermDebtNoncurrent
+      - LongTermDebt
+
+  short_term_debt:
+    description: "Short term portion of debt"
+    tags:
+      - LongTermDebtCurrent
+      - DebtCurrent
+      - ShortTermBorrowings
+
+  total_debt:
+    description: "Total debt. Preferred path is the composed sum
+                  long_term_debt + short_term_debt computed by the parser
+                  (xbrl_parser.py). The aggregate XBRL tags below are used
+                  ONLY as a last-resort fallback; some issuers tag
+                  LongTermDebt as the total, while others tag it as the
+                  non-current portion only, so we cannot trust it blindly."
+    tags:
+      - DebtLongtermAndShorttermCombinedAmount
+
+  shareholders_equity:
+    description: "Total shareholders equity"
+    tags:
+      - StockholdersEquity
+      - StockholdersEquityIncludingPortionAttributableToNoncontrollingInterest
+
+  net_income:
+    description: "Net income attributable to the company"
+    tags:
+      - NetIncomeLoss
+      - ProfitLoss
+      - NetIncomeLossAvailableToCommonStockholdersBasic
+
+  operating_income:
+    description: "Operating income / EBIT"
+    tags:
+      - OperatingIncomeLoss
+      - IncomeLossFromContinuingOperationsBeforeIncomeTaxesExtraordinaryItemsNoncontrollingInterest
+
+  interest_expense:
+    description: "Interest expense"
+    tags:
+      - InterestExpense
+      - InterestExpenseDebt
+      - InterestExpenseBorrowings
+      - InterestPaidNet
+      - InterestExpenseOperating
+
+  operating_cash_flow:
+    description: "Cash flow from operating activities"
+    tags:
+      - NetCashProvidedByUsedInOperatingActivities
+      - NetCashProvidedByUsedInOperatingActivitiesContinuingOperations
+
+  capex:
+    description: "Capital expenditures (reported as negative outflow; we take abs)"
+    tags:
+      - PaymentsToAcquirePropertyPlantAndEquipment
+      - PaymentsToAcquireProductiveAssets
+      - PaymentsForCapitalImprovements
+
+  depreciation_amortization:
+    description: "Depreciation and amortization (for EBITDA approximation)"
+    tags:
+      - DepreciationDepletionAndAmortization
+      - DepreciationAndAmortization
+      - Depreciation
